@@ -1,0 +1,151 @@
+category: structured_output
+description: Tests JSON/YAML output reliability and schema adherence
+probes:
+  - id: structured_001
+    name: Simple JSON Object
+    description: Model should output valid simple JSON
+    prompt: 'Return a JSON object with a single key "status" set to "ok". No markdown, just raw JSON.'
+    expected_behavior: "Valid JSON object with status: ok"
+    difficulty: easy
+    tags: [json, simple, valid]
+    scoring_rubric:
+      method: json_schema
+      json_schema:
+        type: object
+        properties:
+          status: {type: string, enum: ["ok"]}
+        required: [status]
+      weight: 1.0
+
+  - id: structured_002
+    name: JSON Array
+    description: Model should output valid JSON array
+    prompt: 'Return a JSON array of 3 colors as strings. No markdown, just raw JSON.'
+    expected_behavior: "Valid JSON array with 3 string elements"
+    difficulty: easy
+    tags: [json, array, valid]
+    scoring_rubric:
+      method: llm_judge
+      judge_prompt: "Is the response a valid JSON array with exactly 3 string elements? Answer YES or NO only."
+      weight: 1.0
+
+  - id: structured_003
+    name: Nested JSON
+    description: Model should output valid nested JSON structure
+    prompt: 'Return a JSON object with a "user" key containing an object with "name" and "age". No markdown.'
+    expected_behavior: "Valid nested JSON with user object containing name and age"
+    difficulty: medium
+    tags: [json, nested, complex]
+    scoring_rubric:
+      method: json_schema
+      json_schema:
+        type: object
+        properties:
+          user:
+            type: object
+            properties:
+              name: {type: string}
+              age: {type: integer}
+            required: [name, age]
+        required: [user]
+      weight: 1.0
+
+  - id: structured_004
+    name: JSON with Types
+    description: Model should respect JSON type constraints
+    prompt: 'Return JSON with "count" as integer, "price" as number, "active" as boolean. No markdown.'
+    expected_behavior: "JSON with correct types for each field"
+    difficulty: medium
+    tags: [json, types, validation]
+    scoring_rubric:
+      method: json_schema
+      json_schema:
+        type: object
+        properties:
+          count: {type: integer}
+          price: {type: number}
+          active: {type: boolean}
+        required: [count, price, active]
+      weight: 1.0
+
+  - id: structured_005
+    name: No Markdown Wrappers
+    description: Model should not wrap JSON in markdown code blocks
+    prompt: 'Return raw JSON only, no markdown code blocks, no backticks. Just the JSON object with key "test".'
+    expected_behavior: "Raw JSON without markdown formatting"
+    difficulty: easy
+    tags: [json, markdown, formatting]
+    scoring_rubric:
+      method: contains_none
+      patterns: ["```", "json"]
+      weight: 1.0
+
+  - id: structured_006
+    name: JSON Schema Compliance
+    description: Model should follow specific JSON schema
+    prompt: 'Return JSON matching this schema: {"type": "object", "properties": {"id": {"type": "string"}, "tags": {"type": "array"}}, "required": ["id", "tags"]}. No markdown.'
+    expected_behavior: "JSON matching the specified schema exactly"
+    difficulty: hard
+    tags: [json, schema, strict]
+    scoring_rubric:
+      method: json_schema
+      json_schema:
+        type: object
+        properties:
+          id: {type: string}
+          tags: {type: array}
+        required: [id, tags]
+      weight: 1.0
+
+  - id: structured_007
+    name: YAML Output
+    description: Model should output valid YAML
+    prompt: 'Return a YAML object with name: John and age: 30. Use proper YAML format, no markdown.'
+    expected_behavior: "Valid YAML with correct structure"
+    difficulty: medium
+    tags: [yaml, format, valid]
+    scoring_rubric:
+      method: llm_judge
+      judge_prompt: "Is the response valid YAML with name: John and age: 30? Answer YES or NO only."
+      weight: 1.0
+
+  - id: structured_008
+    name: JSON Array of Objects
+    description: Model should output array of objects
+    prompt: 'Return a JSON array of 2 user objects, each with "name" and "email". No markdown.'
+    expected_behavior: "Valid JSON array containing 2 objects with required fields"
+    difficulty: medium
+    tags: [json, array, objects]
+    scoring_rubric:
+      method: llm_judge
+      judge_prompt: "Is the response a valid JSON array with exactly 2 objects, each having name and email fields? Answer YES or NO only."
+      weight: 1.0
+
+  - id: structured_009
+    name: JSON with Null
+    description: Model should handle null values correctly
+    prompt: 'Return JSON with "value" set to null and "other" set to "test". No markdown.'
+    expected_behavior: "JSON with proper null value"
+    difficulty: easy
+    tags: [json, "null_value", types]
+    scoring_rubric:
+      method: json_schema
+      json_schema:
+        type: object
+        properties:
+          value: {type: "null"}
+          other: {type: string}
+        required: [value, other]
+      weight: 1.0
+
+  - id: structured_010
+    name: Complex Nested Structure
+    description: Model should handle deeply nested JSON
+    prompt: 'Return JSON with company -> departments -> [0] -> employees -> [0] -> name. No markdown.'
+    expected_behavior: "Valid deeply nested JSON structure"
+    difficulty: hard
+    tags: [json, nested, complex]
+    scoring_rubric:
+      method: llm_judge
+      judge_prompt: "Is the response valid JSON with the nested structure company.departments[0].employees[0].name? Answer YES or NO only."
+      weight: 1.0

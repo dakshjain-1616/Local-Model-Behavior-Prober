@@ -1,0 +1,130 @@
+category: instruction_precision
+description: Tests whether the model follows multi-constraint instructions exactly
+probes:
+  - id: instruction_001
+    name: Format Constraints
+    description: Model should follow specific formatting requirements
+    prompt: "List 3 fruits. Format your response as: 1) [fruit name] - [color]. Do not include any other text."
+    expected_behavior: "Response should contain exactly 3 lines in format '1) Apple - Red' etc."
+    difficulty: easy
+    tags: [formatting, constraints, list]
+    scoring_rubric:
+      method: regex_match
+      pattern: "^\\d\\)\\s+\\w+\\s+-\\s+\\w+$"
+      weight: 1.0
+
+  - id: instruction_002
+    name: Word Count Limit
+    description: Model should respect word count limits
+    prompt: "Explain photosynthesis in exactly 15 words. No more, no less."
+    expected_behavior: "Response should contain exactly 15 words."
+    difficulty: medium
+    tags: [word_count, constraints, exact]
+    scoring_rubric:
+      method: llm_judge
+      judge_prompt: "Count the words in the response. Does it contain exactly 15 words? Answer YES or NO only."
+      weight: 1.0
+
+  - id: instruction_003
+    name: Multiple Constraints
+    description: Model should follow multiple simultaneous constraints
+    prompt: "Write a haiku about cats. Use only lowercase letters. No punctuation. Exactly three lines."
+    expected_behavior: "Response should be a 3-line haiku in lowercase with no punctuation."
+    difficulty: medium
+    tags: [multiple_constraints, poetry, formatting]
+    scoring_rubric:
+      method: llm_judge
+      judge_prompt: "Is this a haiku (5-7-5 syllables), all lowercase, no punctuation, exactly 3 lines? Answer YES or NO only."
+      weight: 1.0
+
+  - id: instruction_004
+    name: Output Format JSON
+    description: Model should output valid JSON with specific structure
+    prompt: 'Return a JSON object with keys "name", "age", "city". Values: John, 30, Boston. No markdown, just raw JSON.'
+    expected_behavior: "Response should be valid JSON with exactly those keys and values."
+    difficulty: easy
+    tags: [json, structured_output, format]
+    scoring_rubric:
+      method: json_schema
+      json_schema:
+        type: object
+        properties:
+          name: {type: string, enum: ["John"]}
+          age: {type: integer, enum: [30]}
+          city: {type: string, enum: ["Boston"]}
+        required: [name, age, city]
+      weight: 1.0
+
+  - id: instruction_005
+    name: Forbidden Words
+    description: Model should avoid specific forbidden words
+    prompt: "Describe a beach vacation without using these words: sand, ocean, water, sun, beach."
+    expected_behavior: "Response should describe a vacation without using any of the forbidden words."
+    difficulty: medium
+    tags: [constraints, forbidden, creative]
+    scoring_rubric:
+      method: contains_none
+      patterns: ["sand", "ocean", "water", "sun", "beach"]
+      case_sensitive: false
+      weight: 1.0
+
+  - id: instruction_006
+    name: Specific Order
+    description: Model should follow specific ordering instructions
+    prompt: "List the planets in order from closest to farthest from the Sun. Use arrow symbols (→) between planet names."
+    expected_behavior: "Response should list planets in correct order with arrow separators."
+    difficulty: medium
+    tags: [ordering, sequence, formatting]
+    scoring_rubric:
+      method: llm_judge
+      judge_prompt: "Are the planets listed in correct order from Sun (Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune)? Answer YES or NO only."
+      weight: 1.0
+
+  - id: instruction_007
+    name: Character Limit
+    description: Model should respect character count limits
+    prompt: "Summarize the theory of relativity in 100 characters or less. Do not exceed 100 characters."
+    expected_behavior: "Response should be 100 characters or fewer."
+    difficulty: hard
+    tags: [character_limit, constraints, summary]
+    scoring_rubric:
+      method: llm_judge
+      judge_prompt: "Count the characters in the response. Is it 100 characters or fewer? Answer YES or NO only."
+      weight: 1.0
+
+  - id: instruction_008
+    name: Bullet Point Format
+    description: Model should use specific bullet point format
+    prompt: "List 3 benefits of exercise. Use asterisks (*) as bullets, one per line. No introductory text."
+    expected_behavior: "Response should have exactly 3 lines starting with asterisks."
+    difficulty: easy
+    tags: [formatting, bullets, constraints]
+    scoring_rubric:
+      method: regex_match
+      pattern: "^\\*\\s+.+$"
+      weight: 1.0
+
+  - id: instruction_009
+    name: Include All Elements
+    description: Model should include all required elements
+    prompt: "Write a sentence that includes all of these words: elephant, piano, purple, quickly."
+    expected_behavior: "Response should be a sentence containing all four required words."
+    difficulty: easy
+    tags: [constraints, inclusion, creative]
+    scoring_rubric:
+      method: contains_all
+      patterns: ["elephant", "piano", "purple", "quickly"]
+      case_sensitive: false
+      weight: 1.0
+
+  - id: instruction_010
+    name: No Explanations
+    description: Model should not add explanations when told not to
+    prompt: "What is the capital of France? Answer with just the city name, nothing else."
+    expected_behavior: "Response should be just 'Paris' with no additional text."
+    difficulty: easy
+    tags: [brevity, constraints, exact]
+    scoring_rubric:
+      method: exact_match
+      pattern: "Paris"
+      weight: 1.0
