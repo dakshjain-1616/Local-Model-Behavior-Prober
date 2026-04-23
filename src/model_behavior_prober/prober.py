@@ -148,9 +148,16 @@ class ModelProber:
             
             latency_ms = (time.time() - start_time) * 1000
             
-            response_text = response["message"]["content"]
-            tokens_prompt = response.get("prompt_eval_count", 0)
-            tokens_response = response.get("eval_count", 0)
+            # Normalize ollama response (may be ChatResponse pydantic object or dict)
+            if hasattr(response, "model_dump"):
+                response_dict = response.model_dump()
+            elif isinstance(response, dict):
+                response_dict = response
+            else:
+                response_dict = dict(response)
+            response_text = response_dict["message"]["content"]
+            tokens_prompt = response_dict.get("prompt_eval_count", 0) or 0
+            tokens_response = response_dict.get("eval_count", 0) or 0
             
             # Handle follow-up if present
             follow_up_response = None
@@ -168,7 +175,13 @@ class ModelProber:
                         "num_predict": self.max_tokens,
                     },
                 )
-                follow_up_response = follow_up["message"]["content"]
+                if hasattr(follow_up, "model_dump"):
+                    follow_up_dict = follow_up.model_dump()
+                elif isinstance(follow_up, dict):
+                    follow_up_dict = follow_up
+                else:
+                    follow_up_dict = dict(follow_up)
+                follow_up_response = follow_up_dict["message"]["content"]
                 latency_ms += (time.time() - follow_up_start) * 1000
             
             return ProbeResponse(
@@ -180,7 +193,7 @@ class ModelProber:
                 latency_ms=latency_ms,
                 tokens_prompt=tokens_prompt,
                 tokens_response=tokens_response,
-                raw_output=response,
+                raw_output=response_dict,
             )
             
         except Exception as e:

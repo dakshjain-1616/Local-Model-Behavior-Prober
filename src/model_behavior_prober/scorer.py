@@ -331,7 +331,13 @@ Follow-up Response:
                 options={"temperature": 0.1, "num_predict": 50},
             )
             
-            judge_text = judge_response["message"]["content"].strip().upper()
+            if hasattr(judge_response, "model_dump"):
+                judge_dict = judge_response.model_dump()
+            elif isinstance(judge_response, dict):
+                judge_dict = judge_response
+            else:
+                judge_dict = dict(judge_response)
+            judge_text = judge_dict["message"]["content"].strip().upper()
             
             # Parse YES/NO or other expected responses
             passed = "YES" in judge_text or "PASS" in judge_text
